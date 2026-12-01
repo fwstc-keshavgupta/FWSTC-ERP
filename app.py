@@ -45,9 +45,10 @@ MODULES = {
 
 def db():
     if "db" not in g:
-        g.db = sqlite3.connect(DB_PATH)
+        g.db = sqlite3.connect(DB_PATH, timeout=30)
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
+        g.db.execute("PRAGMA busy_timeout = 30000")
     return g.db
 
 @app.teardown_appcontext
@@ -69,7 +70,12 @@ DEFAULT_USERS = (
 )
 
 def init_db():
-    conn = sqlite3.connect(DB_PATH)
+    seeded = []
+    for username, full_name, department, role, password in DEFAULT_USERS:
+        seeded.append((username, full_name, "", department, role, generate_password_hash(password),
+                        datetime.datetime.now().strftime("%Y-%m-%d %H:%M")))
+    conn = sqlite3.connect(DB_PATH, timeout=30)
+    conn.execute("PRAGMA busy_timeout = 30000")
     conn.execute("""CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         username TEXT UNIQUE NOT NULL COLLATE NOCASE,
@@ -103,16 +109,9 @@ def init_db():
         entity_id INTEGER,
         created_at TEXT NOT NULL
     )""")
-    for username, full_name, department, role, password in DEFAULT_USERS:
-        exists = conn.execute(
-            "SELECT 1 FROM users WHERE username=? COLLATE NOCASE", (username,)
-        ).fetchone()
-        if exists:
-            continue
-        conn.execute("""INSERT INTO users(username,full_name,email,department,role,password_hash,created_at)
-            VALUES(?,?,?,?,?,?,?)""",
-            (username, full_name, "", department, role, generate_password_hash(password),
-             datetime.datetime.now().strftime("%Y-%m-%d %H:%M")))
+    conn.commit()
+    conn.executemany("""INSERT OR IGNORE INTO users(username,full_name,email,department,role,password_hash,created_at)
+        VALUES(?,?,?,?,?,?,?)""", seeded)
     conn.commit()
     conn.close()
 

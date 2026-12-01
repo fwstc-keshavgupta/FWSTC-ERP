@@ -8,4 +8,4 @@ RUN mkdir -p /data && useradd --system --uid 10001 appuser && chown -R appuser:a
 USER appuser
 ENV FW_ERP_DB=/data/fly_wings_erp.db
 EXPOSE 8000
-CMD ["gunicorn", "--workers", "2", "--threads", "4", "--timeout", "120", "--bind", "0.0.0.0:8000", "app:app"]
+CMD ["gunicorn", "--workers", "1", "--threads", "4", "--timeout", "120", "--bind", "0.0.0.0:8000", "app:app"]
