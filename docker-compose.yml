@@ -1,0 +1,15 @@
+services:
+  fly-wings-erp:
+    build: .
+    container_name: fly-wings-erp
+    restart: unless-stopped
+    environment:
+      FW_ERP_DB: /data/fly_wings_erp.db
+      FW_ERP_SECRET: ${FW_ERP_SECRET:?Set FW_ERP_SECRET in .env}
+      FW_ERP_HTTPS: "1"
+    volumes:
+      - erp_data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+volumes:
+  erp_data:

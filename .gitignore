@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+fly_wings_erp.db
+.env
+.DS_Store

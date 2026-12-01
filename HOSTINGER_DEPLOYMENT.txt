@@ -1,0 +1,71 @@
+FLY WINGS SIMULATORS ERP — HOSTINGER VPS DEPLOYMENT
+===================================================
+
+IMPORTANT HOSTING PLAN CHECK
+The current application is Python Flask. Hostinger's official support guidance
+says Python/Flask requires VPS hosting because Web/Cloud hosting does not provide
+the root access required for Python runtimes and dependencies.
+Choose a Linux Hostinger VPS (Ubuntu 24.04 is suitable), not standard Web Hosting.
+If you have only a Web/Cloud plan, this Flask package cannot run there as-is.
+
+WHAT IS INCLUDED
+- Dockerfile and Docker Compose
+- Persistent database volume at /data
+- Gunicorn production server
+- Existing independent Flask ERP and supplied company logo
+- First-run administrator setup at /setup
+- Department employee account creation
+
+DEPLOYMENT STEPS
+1. In Hostinger hPanel, open VPS and create/use a Linux VPS with Ubuntu 24.04.
+2. Enable SSH access and connect as the VPS user.
+3. Upload this ZIP to the VPS and extract it, or upload the project folder using
+   SFTP/Git. Do not upload the live SQLite database if one exists.
+4. Install Docker Engine and Docker Compose plugin using Docker's official
+   Ubuntu installation instructions, or use Hostinger's Ubuntu with Docker VPS
+   template if available in your account.
+5. In the project folder:
+      cp .env.example .env
+      nano .env
+   Replace FW_ERP_SECRET with a long random secret. Keep .env private.
+6. Start the application:
+      docker compose up -d --build
+7. Configure a reverse proxy (Nginx or OpenLiteSpeed) for the hostname
+   portal.fwstc.in to http://127.0.0.1:8000.
+8. Configure HTTPS using Let's Encrypt/Certbot or Hostinger's supported SSL
+   procedure for your chosen reverse proxy.
+9. In your DNS manager for fwstc.in, create the DNS record Hostinger/VPS setup
+   requires. Normally an A record points portal to the VPS IPv4 address; use
+   the actual VPS IP shown in hPanel. Do not guess it.
+10. Visit https://portal.fwstc.in/setup once and create the first administrator
+    using a unique user ID and strong password. The setup route closes after
+    the first account is created.
+11. Sign in, open Employee logins, and create individual employee accounts.
+12. Test with a non-admin account and confirm cross-department/admin access is
+    denied.
+
+USEFUL COMMANDS
+- View app logs: docker compose logs -f
+- Restart app: docker compose restart
+- Rebuild after code update: docker compose up -d --build
+- Stop app: docker compose down
+- Database is in Docker volume erp_data at /data/fly_wings_erp.db.
+  Back up this volume/database regularly and test restores.
+
+DOMAIN / SSL
+- DNS changes are made wherever fwstc.in DNS is managed (Hostinger DNS Zone
+  Editor if the domain uses Hostinger nameservers, otherwise at the current DNS
+  provider).
+- Point portal.fwstc.in to the VPS IPv4 address shown in hPanel.
+- Enable SSL only after DNS resolves to the server.
+- Do not share Hostinger password, SSH private keys, or administrator password.
+
+PRODUCTION CAUTION
+This is a working starter ERP foundation, not a full SAP replacement. It
+currently includes user authentication, department-scoped work-item registers,
+user administration, and basic audit events. It does not yet implement full
+payroll, statutory accounting, DGCA workflows, aircraft technical logs,
+inventory valuation, approval matrices, document management, backups UI,
+MFA/SSO, or disaster recovery. Complete security review, PostgreSQL migration,
+monitoring, and tested backups are recommended before storing critical company
+or regulated aviation records.

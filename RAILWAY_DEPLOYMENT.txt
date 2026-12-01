@@ -1,0 +1,47 @@
+FLY WINGS SIMULATORS ERP — RAILWAY CLOUD DEPLOYMENT
+===================================================
+
+This package is prepared for Railway deployment. No SharePoint is used.
+
+BEFORE GOING LIVE
+- Connect Railway in ChatGPT when prompted, or sign in at railway.app.
+- The person deploying must have permission to create a Railway project.
+- You must control the DNS for fwstc.in to attach portal.fwstc.in.
+
+RAILWAY PROJECT
+1. Create a new Railway project and deploy this project from a GitHub repository
+   or upload/push this source using Railway's supported deployment flow.
+2. Add a persistent Volume mounted at /data.
+3. Set these environment variables:
+   FW_ERP_DB=/data/fly_wings_erp.db
+   FW_ERP_SECRET=<generate a long random secret>
+   FW_ERP_HTTPS=1
+4. Confirm the service starts using the included Procfile / railway.toml.
+5. Open the Railway-generated HTTPS domain and visit /setup ONCE.
+6. Create the first administrator account using a unique user ID and a strong
+   password of at least 12 characters. Do not share the password in chat.
+7. Sign in and create individual employee accounts with the correct department.
+8. Test each department account and verify it cannot see other departments'
+   work items or admin pages.
+
+CUSTOM DOMAIN
+1. In Railway service settings, add custom domain: portal.fwstc.in.
+2. Railway will show the exact DNS record(s) to add.
+3. In the DNS manager for fwstc.in, add exactly the record(s) Railway provides.
+   Do not guess the target hostname or IP.
+4. Wait for DNS verification and Railway TLS certificate issuance.
+5. Test https://portal.fwstc.in/login.
+
+DATABASE / BACKUPS
+- The included app uses SQLite. The Railway volume mounted at /data is required
+  so its database survives redeploys and restarts.
+- Back up /data/fly_wings_erp.db regularly and test restoration.
+- For higher scale / concurrent multi-user production, plan migration to managed
+  PostgreSQL before adding payroll, accounting ledgers or regulated records.
+
+IMPORTANT SCOPE
+This is a functional starter ERP, not a complete SAP replacement. The current
+modules support department-scoped task/request registers, account management,
+and audit entries. Payroll, accounting, DGCA compliance, flight/aircraft logs,
+inventory valuation, approval chains, document management, and integrations
+are not implemented and require detailed design and testing.
